@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ugnok Fashion Admin</title>
+<meta name="claude:search" content="Admin panel for Ugnok Fashion, a clothing store in Erode. The owner adds products with price, stock and offers, logs customer orders, updates order status, and sees daily sales and a customer list. Green dashboard with tabs, similar to a small shop back office.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F8FBF5;--ink:#1B2A21;--mut:#5F7066;--card:#fff;--soft:#E9F4E6;--acc:#1F7A47;--onacc:#fff;--line:#DCE8D6;--bad:#B3261E;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',sans-serif;line-height:1.45;font-size:15px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+h1,h2,.logo{font-family:'Unbounded',sans-serif;margin:0}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.logo{display:flex;flex-direction:column;line-height:1}.logo b{font-size:22px;font-weight:700;letter-spacing:1px}
+.logo small{font-family:'Plus Jakarta Sans',sans-serif;font-size:9px;font-weight:700;letter-spacing:6px;margin-top:4px;color:var(--acc)}
+.badge{background:var(--acc);color:var(--onacc);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;letter-spacing:1px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:15;background:var(--bg)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.tab{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:10px 18px;min-height:44px;white-space:nowrap;font-weight:500}
+.tab[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:980px;margin:0 auto;padding:0 16px 48px}
+h2{font-size:18px;font-weight:700;margin:24px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--card);border-radius:18px;padding:16px;color:#1B2A21}
+.stat span{color:var(--mut);font-size:13px}
+.stat b{display:block;font-family:'Unbounded',sans-serif;font-size:22px;margin-top:4px}
+form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+input,select{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px;min-height:44px;width:100%}
+.btn{background:var(--acc);color:var(--onacc);border:0;border-radius:999px;padding:10px 20px;min-height:44px;font-weight:700}
+.btn.sm{padding:8px 14px}
+.btn.del{background:transparent;color:var(--bad);border:1.5px solid var(--bad)}
+.row{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.row .m{flex:1 1 180px}.row .m small{color:var(--mut);display:block}
+.row .f{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.row .f label{width:84px}
+.low{color:var(--bad);font-weight:700}
+#note{margin:16px 0;padding:12px;border-radius:12px;background:var(--card);display:none}
+a{color:var(--acc)}
+.stat:nth-child(1){background:#DDF0E1}.stat:nth-child(2){background:#D6E8F6}.stat:nth-child(3){background:#FBE9C6}.stat:nth-child(4){background:#F8DDCF}.stat:nth-child(5){background:#EADDF3}
+.stat span{color:#44554B}
+.row:hover{box-shadow:0 8px 22px rgba(0,0,0,.08)}
+#note{background:var(--soft);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header><div class="logo"><b>UGNOK</b><small>FASHION</small></div><span class="badge">ADMIN</span></header>
+<section id="login" style="max-width:380px;margin:40px auto;padding:0 16px"><h2>Admin login</h2><form id="lf" style="grid-template-columns:1fr"><label>Email<input name="em" type="email" required></label><label>Password<input name="pw" type="password" required></label><button class="btn" type="submit">Log in</button><button class="btn" type="button" id="demo" hidden style="background:var(--soft);color:var(--acc)">Preview with sample data</button><p id="lerr" class="low" role="alert"></p></form></section>
+<div id="app" hidden>
+<div class="tabs" id="tabs">
+<button class="tab" data-t="dash" aria-pressed="true">Dashboard</button>
+<button class="tab" data-t="prod" aria-pressed="false">Products</button>
+<button class="tab" data-t="ord" aria-pressed="false">Confirmation <span id="badge"></span></button>
+<button class="tab" data-t="cus" aria-pressed="false">Customers</button>
+<button class="tab" id="out">Log out</button></div>
+<main>
+<div id="note" role="status"></div>
+<section id="t-dash"><h2>Today at a glance</h2><div class="stats" id="stats"></div><h2>Recent orders</h2><div id="recent"></div></section>
+<section id="t-prod" hidden><h2>Add product</h2>
+<form id="pf">
+<label>Name<input name="pn" required></label>
+<label>Category<select name="pc"><option>Women</option><option>Men</option><option>Festive</option></select></label>
+<label>Price (₹)<input name="pp" type="number" min="1" required></label>
+<label>Stock<input name="ps" type="number" min="0" required></label>
+<label>Offer %<input name="po" type="number" min="0" max="90" value="0"></label>
+<button class="btn" type="submit">Add product</button></form>
+<h2>All products</h2><div id="plist"></div></section>
+<section id="t-ord" hidden><h2>Awaiting confirmation</h2><p style="color:var(--mut);margin:0">UPI orders: check the payment in your UPI app (name, phone, amount), then tap Mark paid and Confirm. WhatsApp orders: wait for the payment in the chat.</p><div id="pend"></div><h2>Confirmed orders</h2><div id="olist"></div><details style="margin-top:24px"><summary style="cursor:pointer;color:var(--mut)">Log an order that came by WhatsApp</summary>
+<form id="of" style="margin-top:10px">
+<label>Customer<input name="oc" required></label>
+<label>Phone<input name="ot" type="tel" required></label>
+<label>Product<select name="op" id="osel" required></select></label>
+<label>Qty<input name="oq" type="number" min="1" value="1" required></label>
+<label>Payment<select name="oy"><option>COD</option><option>UPI</option></select></label>
+<button class="btn" type="submit">Add order</button></form></details></section>
+<section id="t-cus" hidden><h2>Customers</h2><div id="clist"></div></section>
+</main></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,onSnapshot,addDoc,updateDoc,deleteDoc,doc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+var cfg={apiKey:"YOUR_API_KEY",authDomain:"YOUR_PROJECT_ID.firebaseapp.com",projectId:"YOUR_PROJECT_ID",appId:"YOUR_APP_ID"};
+var db=null,P=[],O=[],loaded=false,tab="dash",ST=["New","Confirmed","Packed","Delivered","Cancelled"];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function rs(n){return "₹"+Number(n||0).toLocaleString("en-IN")}
+function pr(p){return Math.round(p.price*(1-(p.offer||0)/100))}
+function note(t){var n=$("note");n.textContent=t;n.style.display=t?"block":"none"}
+function day(ts){return new Date(ts).toDateString()===new Date().toDateString()}
+function itx(o){return (o.items||[]).map(function(i){return i.n+" × "+i.q}).join(", ")}
+function adj(o,sg){(o.items||[]).forEach(function(i){var p=P.find(function(x){return x.id===i.id});if(p)db.doc("products/"+p.id).update({stock:Math.max(0,p.stock+sg*i.q)})})}
+function empty(t){return '<p style="color:var(--mut)">'+t+'</p>'}
+function draw(){
+var live=O.filter(function(o){return o.status!=="Cancelled"});
+var today=live.filter(function(o){return day(o.ts)});
+var low=P.filter(function(p){return p.stock<=3}).length;
+$("stats").innerHTML=[["Today’s sales",rs(today.reduce(function(a,o){return a+o.total},0))],["Today’s orders",today.length],["To confirm",O.filter(function(o){return o.status==="New"}).length],["Products",P.length],["Low stock",low]].map(function(s){return '<div class="stat"><span>'+s[0]+'</span><b>'+esc(s[1])+'</b></div>'}).join("");
+var sorted=O.slice().sort(function(a,b){return b.ts-a.ts});
+function orow(o,ctl){return '<div class="row"><div class="m"><b>'+esc(o.customer)+'</b> · '+esc(itx(o))+'<small>'+rs(o.total)+' · '+esc(o.pay)+(o.ref?' · Ref '+esc(o.ref):'')+' · '+new Date(o.ts).toLocaleDateString("en-IN")+' · <a href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a></small></div>'+(ctl?'<select data-oid="'+esc(o.id)+'" aria-label="Order status">'+ST.map(function(s){return '<option'+(s===o.status?' selected':'')+'>'+s+'</option>'}).join("")+'</select>':'<span>'+esc(o.status)+'</span>')+'</div>'}
+$("recent").innerHTML=sorted.slice(0,5).map(function(o){return orow(o,false)}).join("")||empty("No orders yet. Add one in the Orders tab.");
+var pend=sorted.filter(function(o){return o.status==="New"});
+$("pend").innerHTML=pend.map(function(o){return '<div class="row"><div class="m"><b>'+esc(o.customer)+'</b> · '+esc(itx(o))+'<small>'+rs(o.total)+' · '+esc(o.pay)+(o.ref?' · Ref '+esc(o.ref):'')+' · <b class="'+(o.paid?'':'low')+'">'+(o.paid?'Paid':(o.pay==="COD"?'Pay on delivery':'Payment pending'))+'</b> · <a href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a></small></div><div class="f">'+(o.paid||o.pay==="COD"?'':'<button class="btn sm" data-oa="paid" data-oid="'+esc(o.id)+'">Mark paid</button>')+'<button class="btn sm" data-oa="ok" data-oid="'+esc(o.id)+'">Confirm</button><button class="btn sm del" data-oa="no" data-oid="'+esc(o.id)+'">Reject</button></div></div>'}).join("")||empty("No orders waiting. New orders show here.");
+$("badge").textContent=pend.length?"("+pend.length+")":"";
+if(window.lp!==undefined&&pend.length>window.lp){note("New order received!");if(navigator.vibrate)navigator.vibrate(200)}window.lp=pend.length;document.title=(pend.length?"("+pend.length+") ":"")+"Ugnok Fashion Admin";
+$("olist").innerHTML=sorted.filter(function(o){return o.status!=="New"}).map(function(o){return orow(o,true)}).join("")||empty("Confirmed orders appear here.");
+$("plist").innerHTML=P.slice().sort(function(a,b){return a.name<b.name?-1:1}).map(function(p){var id=esc(p.id);return '<div class="row" data-pid="'+id+'"><div class="m"><b>'+esc(p.name)+'</b><small>'+esc(p.cat)+' · sells at '+rs(pr(p))+(p.stock<=3?' · <span class="low">low stock</span>':'')+'</small></div><div class="f"><label>Price<input data-k="price" type="number" min="1" value="'+esc(p.price)+'"></label><label>Stock<input data-k="stock" type="number" min="0" value="'+esc(p.stock)+'"></label><label>Offer %<input data-k="offer" type="number" min="0" max="90" value="'+esc(p.offer||0)+'"></label><button class="btn sm" data-act="save">Save</button><button class="btn sm del" data-act="del">Delete</button></div></div>'}).join("")||empty("No products yet. Add your first one above.");
+var sel=$("osel"),keep=sel.value;
+sel.innerHTML=P.filter(function(p){return p.stock>0}).map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+' ('+rs(pr(p))+', '+esc(p.stock)+' left)</option>'}).join("");
+if(keep)sel.value=keep;
+var C={};live.forEach(function(o){var c=C[o.phone]||(C[o.phone]={n:o.customer,t:o.phone,c:0,s:0});c.c++;c.s+=o.total});
+$("clist").innerHTML=Object.keys(C).map(function(k){return C[k]}).sort(function(a,b){return b.s-a.s}).map(function(c){return '<div class="row"><div class="m"><b>'+esc(c.n)+'</b><small><a href="tel:'+esc(c.t)+'">'+esc(c.t)+'</a></small></div><span>'+c.c+' orders · '+rs(c.s)+'</span></div>'}).join("")||empty("Customers appear here after you add orders.")}
+function setTab(t){tab=t;["dash","prod","ord","cus"].forEach(function(k){$("t-"+k).hidden=k!==t});document.querySelectorAll(".tab").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===t)})}
+function snap(set){return function(s){loaded=true;note("");set(s.docs.map(function(d){var x=d.data();x.id=d.id;return x}));draw()}}
+function fail(e){note("Can’t load data: "+(e&&e.message||"admin access needed. Open this page as the owner or an editor."))}
+var auth=null,started=false,fdb=null;
+if(cfg.apiKey==="YOUR_API_KEY"){$("lerr").textContent="Firebase isn’t connected yet. You can preview the panel with sample data.";$("demo").hidden=false;
+$("demo").addEventListener("click",function(){
+var t=Date.now(),st={products:{p1:{name:"Floral Midi Dress",cat:"Women",price:1299,stock:8,offer:10},p2:{name:"Festive Silk Kurta Set",cat:"Festive",price:1899,stock:2,offer:0},p3:{name:"Oversized Street Tee",cat:"Men",price:699,stock:15,offer:20}},orders:{o1:{customer:"Priya",phone:"9876500001",items:[{id:"p1",n:"Floral Midi Dress",q:1,p:1169}],total:1169,pay:"UPI",paid:false,status:"New",ts:t},o2:{customer:"Karthik",phone:"9876500002",items:[{id:"p3",n:"Oversized Street Tee",q:2,p:559}],total:1118,pay:"COD",paid:false,status:"New",ts:t-3600000},o3:{customer:"Divya",phone:"9876500003",items:[{id:"p2",n:"Festive Silk Kurta Set",q:1,p:1899}],total:1899,pay:"WhatsApp",paid:true,status:"Delivered",ts:t-86400000}}},ls={};
+function mk(n){return {docs:Object.keys(st[n]).map(function(k){return {id:k,data:function(){return JSON.parse(JSON.stringify(st[n][k]))}}})}}
+function fire(n){(ls[n]||[]).forEach(function(f){f(mk(n))})}
+db={collection:function(n){return {onSnapshot:function(f){(ls[n]=ls[n]||[]).push(f);f(mk(n))},add:function(d){st[n]["d"+Date.now()]=d;fire(n);return Promise.resolve()}}},doc:function(p){var q=p.split("/");return {update:function(d){Object.assign(st[q[0]][q[1]],d);fire(q[0]);return Promise.resolve()},delete:function(){delete st[q[0]][q[1]];fire(q[0]);return Promise.resolve()}}}};
+$("login").hidden=true;$("app").hidden=false;
+db.collection("products").onSnapshot(snap(function(x){P=x}),fail);
+db.collection("orders").onSnapshot(snap(function(x){O=x}),fail);
+note("Demo mode: sample data only, nothing is saved.");
+$("out").addEventListener("click",function(){location.reload()})})}
+else{
+fdb=getFirestore(initializeApp(cfg));auth=getAuth();
+db={collection:function(n){return {onSnapshot:function(f,e){return onSnapshot(collection(fdb,n),f,e)},add:function(d){return addDoc(collection(fdb,n),d)}}},doc:function(p){return {update:function(d){return updateDoc(doc(fdb,p),d)},delete:function(){return deleteDoc(doc(fdb,p))}}}};
+onAuthStateChanged(auth,function(u){$("login").hidden=!!u;$("app").hidden=!u;if(!u||started)return;started=true;
+db.collection("products").onSnapshot(snap(function(a){P=a}),fail);
+db.collection("orders").onSnapshot(snap(function(a){O=a}),fail);
+setTimeout(function(){if(!loaded)note("Can’t reach the data yet. Check your connection.")},10000)});
+$("lf").addEventListener("submit",function(e){e.preventDefault();var f=e.target.elements;$("lerr").textContent="";signInWithEmailAndPassword(auth,f.em.value.trim(),f.pw.value).catch(function(){$("lerr").textContent="Wrong email or password."})});
+$("out").addEventListener("click",function(){signOut(auth);location.reload()})}
+document.addEventListener("click",function(e){
+var t=e.target.closest(".tab");if(t){setTab(t.dataset.t);return}
+var b=e.target.closest("button[data-act]");if(!b||!db)return;
+var row=b.closest("[data-pid]"),id=row.dataset.pid;
+if(b.dataset.act==="save"){var v={};row.querySelectorAll("input").forEach(function(i){v[i.dataset.k]=+i.value||0});db.doc("products/"+id).update(v).catch(function(x){note("Couldn’t save: "+x.message)})}
+else if(b.dataset.act==="del"){if(b.dataset.sure){db.doc("products/"+id).delete().catch(function(x){note("Couldn’t delete: "+x.message)})}else{b.dataset.sure="1";b.textContent="Sure?"}}
+});
+document.addEventListener("click",function(e){var b=e.target.closest("button[data-oa]");if(!b||!db)return;var o=O.find(function(x){return x.id===b.dataset.oid});if(!o)return;var a=b.dataset.oa,u=a==="paid"?{paid:true}:a==="ok"?{status:"Confirmed"}:{status:"Cancelled"};
+if(a==="ok")adj(o,-1);
+db.doc("orders/"+o.id).update(u).catch(function(x){note("Couldn’t update: "+x.message)})});
+document.addEventListener("change",function(e){
+var s=e.target;if(!s.dataset.oid||!db)return;
+var o=O.find(function(x){return x.id===s.dataset.oid});if(!o)return;
+if(s.value==="Cancelled"&&o.status!=="Cancelled"&&o.status!=="New")adj(o,1);
+db.doc("orders/"+o.id).update({status:s.value}).catch(function(x){note("Couldn’t update: "+x.message)})
+});
+$("pf").addEventListener("submit",function(e){e.preventDefault();if(!db){note("Not connected yet.");return}
+var f=e.target.elements;
+db.collection("products").add({name:f.pn.value.trim(),cat:f.pc.value,price:+f.pp.value,stock:+f.ps.value,offer:+f.po.value||0,ts:Date.now()}).then(function(){e.target.reset()}).catch(function(x){note("Couldn’t save: "+x.message)})});
+$("of").addEventListener("submit",function(e){e.preventDefault();if(!db){note("Not connected yet.");return}
+var f=e.target.elements,p=P.find(function(x){return x.id===f.op.value}),q=+f.oq.value;
+if(!p){note("Add a product first.");return}
+if(q>p.stock){note("Only "+p.stock+" in stock for "+p.name+".");return}
+note("");
+db.collection("orders").add({customer:f.oc.value.trim(),phone:f.ot.value.trim(),items:[{id:p.id,n:p.name,q:q,p:pr(p)}],total:pr(p)*q,pay:f.oy.value,paid:false,status:"New",ts:Date.now()})
+.then(function(){e.target.reset()}).catch(function(x){note("Couldn’t save: "+x.message)})});
+draw();
+</script>
+</body>
+</html>
